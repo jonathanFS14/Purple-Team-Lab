@@ -12,11 +12,6 @@ This lab is actually composed of three virtual machines:
 #### domain : sevenkingdoms.local
 - **kingslanding**   : DC02
 
-
-The lab setup is automated using vagrant and ansible automation tools.
-You can change the vm version in the Vagrantfile according to Stefan Scherer vagrant repository : https://app.vagrantup.com/StefanScherer
-
-
 ### Users/Groups and associated vulnerabilites/scenarios
 
 - You can find a lot of the available scenarios on [https://mayfly277.github.io/categories/ad/](https://mayfly277.github.io/categories/ad/)
