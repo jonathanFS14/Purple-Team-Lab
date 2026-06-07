@@ -1,7 +1,4 @@
 # GOAD-Light
-
-![GOAD Light overview](../../docs/img/GOAD-Light_schema.png)
-
 ### Servers
 This lab is actually composed of three virtual machines:
 - **kingslanding** : DC01  running on Windows Server 2019 (with windefender enabled by default)
