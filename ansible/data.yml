@@ -1,0 +1,40 @@
+---
+- name: "Read data files"
+  hosts: domain:extensions
+  connection: local
+  vars_files:
+    - "{{data_path}}/config.json"
+  tasks:
+    - name: save the Json data to a Variable as a Fact
+      set_fact:
+        lab: "{{lab}}"
+        cacheable: yes
+      run_once: true
+
+    - name: set dict_key to inventory_hostname
+      set_fact:
+        dict_key: "{{ inventory_hostname }}"
+
+    - name: Set domain_adapter (Simplified for Windows)
+      set_fact:
+        domain_adapter: "{{ ansible_interfaces[0].connection_name | default('Ethernet') }}"
+      when: ansible_os_family == 'Windows'
+
+    - name: Set domain_adapter (Linux fallback)
+      set_fact:
+        domain_adapter: "{{ ansible_default_ipv4.interface | default('eth0') }}"
+      when: ansible_os_family != 'Windows'
+
+    - name: Set nat_adapter (Simplified)
+      set_fact:
+        nat_adapter: "{{ domain_adapter }}"
+        two_adapters: false
+
+#    - debug:
+#        msg: "domain interface : {{domain_adapter}}"
+#    - debug:
+#        msg: "number_of_interfaces : {{number_of_interfaces}}"
+#    - debug:
+#        msg: "two_adapters : {{two_adapters}}"
+#    - debug:
+#        msg: "nat interface : {{nat_adapter}}"

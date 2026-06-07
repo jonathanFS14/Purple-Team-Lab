@@ -1,0 +1,33 @@
+- hosts: srv02
+  gather_facts: yes
+  tasks:
+    - name: Verify DNS Resolution
+      ansible.windows.win_shell: Resolve-DnsName dc02
+      ignore_errors: yes
+      register: dns_res
+
+    - debug:
+        var: dns_res
+
+    - name: Read SQL Config File
+      ansible.windows.win_shell: Get-Content c:\setup\mssql\sql_conf.ini
+      register: sql_conf
+
+    - debug:
+        var: sql_conf.stdout_lines
+
+    - name: Find SQL Setup Logs
+      ansible.windows.win_find:
+        paths: 'C:\Program Files\Microsoft SQL Server'
+        recurse: yes
+        patterns: 'Summary.txt'
+      register: sql_logs
+
+    - name: Read Latest SQL Log
+      ansible.windows.win_shell: Get-Content "{{ item.path }}"
+      loop: "{{ sql_logs.files }}"
+      register: log_content
+      when: sql_logs.matched > 0
+
+    - debug:
+        var: log_content

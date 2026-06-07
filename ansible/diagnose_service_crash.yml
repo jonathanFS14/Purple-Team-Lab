@@ -1,0 +1,22 @@
+- hosts: srv02
+  gather_facts: no
+  tasks:
+    - name: Switch MSSQL to LocalSystem (Diagnostic)
+      win_service:
+        name: "MSSQL$SQLEXPRESS"
+        username: "LocalSystem"
+        password: ""
+        state: restarted
+      register: service_start
+      ignore_errors: yes
+
+    - debug:
+        var: service_start
+
+    - name: If still failing, check Event Logs for MSSQL
+      ansible.windows.win_shell: Get-EventLog -LogName Application -Source "MSSQL$SQLEXPRESS" -Newest 5
+      register: event_logs
+      when: service_start is failed
+
+    - debug:
+        var: event_logs.stdout_lines

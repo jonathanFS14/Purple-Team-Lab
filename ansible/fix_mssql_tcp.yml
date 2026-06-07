@@ -1,0 +1,25 @@
+- hosts: srv02
+  gather_facts: no
+  tasks:
+    - name: Enable MSSQL TCP/IP Protocol
+      ansible.windows.win_powershell:
+        script: |
+          $instance = "SQLEXPRESS"
+          $wmi = Get-WmiObject -Namespace "root\Microsoft\SqlServer\ComputerManagement15" -Class "ServerNetworkProtocol" -Filter "InstanceName='$instance' and ProtocolName='Tcp'"
+          if ($wmi.IsEnabled -eq $false) {
+              $wmi.SetEnable()
+              $Ansible.Changed = $true
+          } else {
+              $Ansible.Changed = $false
+          }
+
+    - name: Ensure TCP Port is 1433 for all IPs
+      win_regedit:
+        path: 'HKLM:\Software\Microsoft\Microsoft SQL Server\MSSQL15.SQLEXPRESS\MSSQLServer\SuperSocketNetLib\Tcp\IPAll'
+        name: TcpPort
+        data: 1433
+
+    - name: Restart MSSQL Service
+      win_service:
+        name: "MSSQL$SQLEXPRESS"
+        state: restarted

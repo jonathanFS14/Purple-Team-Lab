@@ -1,0 +1,16 @@
+---
+- name: Test Connectivity
+  hosts: all
+  gather_facts: no
+  tasks:
+    - name: Ping Windows Hosts
+      ansible.windows.win_ping:
+      when: "'windows' in group_names"
+
+    - name: Ping Linux Monitoring Host
+      ansible.builtin.ping:
+      when: "'monitoring' in group_names"
+
+    - name: Ping Linux kali Host
+      ansible.builtin.ping:
+      when: "'kali' in group_names"

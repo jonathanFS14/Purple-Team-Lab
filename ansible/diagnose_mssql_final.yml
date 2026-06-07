@@ -1,0 +1,52 @@
+- hosts: dc02
+  gather_facts: no
+  tasks:
+    - name: Check DNS Service Status
+      ansible.windows.win_shell: Get-Service dns
+      register: dns_service
+      ignore_errors: yes
+
+    - debug:
+        var: dns_service
+
+    - name: Check IP Config
+      ansible.windows.win_shell: ipconfig /all
+      register: ipconfig
+
+    - debug:
+        var: ipconfig.stdout_lines
+
+- hosts: srv02
+  gather_facts: yes
+  vars:
+    # Use single quotes to prevent backslash escaping issues
+    domain: '{{lab.hosts[dict_key].domain}}'
+    SQLSVCACCOUNT_NAME: "{{lab.hosts[dict_key].mssql.svcaccount| default('NT AUTHORITY\NETWORK SERVICE')}}"
+    SQLSVCACCOUNT_NAMEDOMAIN: '{{lab.domains[domain].netbios_name}}\{{SQLSVCACCOUNT_NAME}}'
+    SQLSVCACCOUNT: '{{SQLSVCACCOUNT_NAME if SQLSVCACCOUNT_NAME == "NT AUTHORITY\NETWORK SERVICE" else SQLSVCACCOUNT_NAMEDOMAIN }}'
+    SQLYSADMIN: '{{SQLSVCACCOUNT}}'
+    sa_password: '{{lab.hosts[dict_key].mssql.sa_password}}'
+    sql_instance_name: SQLEXPRESS
+    sql_version: 'MSSQL_2019'
+  tasks:
+    - name: Test resolution of DC02
+      ansible.windows.win_shell: Resolve-DnsName dc02.north.sevenkingdoms.local
+      register: res_fqdn
+      ignore_errors: yes
+
+    - debug:
+        var: res_fqdn.stdout_lines
+
+    - name: Render the template locally for inspection
+      ansible.builtin.template:
+        src: roles/mssql/templates/sql_conf.ini.MSSQL_2019.j2
+        dest: "/tmp/inspected_sql_conf.ini"
+      delegate_to: localhost
+
+    - name: SHOW ME THE RENDERED CONTENT
+      ansible.builtin.command: cat /tmp/inspected_sql_conf.ini
+      delegate_to: localhost
+      register: rendered_content
+
+    - debug:
+        var: rendered_content.stdout_lines

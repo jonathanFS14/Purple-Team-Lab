@@ -1,0 +1,14 @@
+- name: Set DNS to localhost on DC01
+  ansible.windows.win_shell: |
+    Set-DnsClientServerAddress -InterfaceAlias "Ethernet" -ServerAddresses ("127.0.0.1")
+  when: inventory_hostname == "dc01"
+
+- name: Add DNS forwarder on DC01
+  ansible.windows.win_shell: |
+    Add-DnsServerForwarder -IPAddress 192.168.0.1
+  when: inventory_hostname == "dc01"
+
+- name: Set DNS to DC01 on other machines
+  ansible.windows.win_shell: |
+    Set-DnsClientServerAddress -InterfaceAlias "Ethernet" -ServerAddresses ("192.168.0.100")
+  when: inventory_hostname != "dc01"

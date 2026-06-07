@@ -1,0 +1,20 @@
+- hosts: srv02
+  gather_facts: no
+  tasks:
+    - name: Delete SQL Service
+      ansible.windows.win_shell: |
+        $service = Get-Service "MSSQL$SQLEXPRESS" -ErrorAction SilentlyContinue
+        if ($service) {
+            sc.exe delete "MSSQL$SQLEXPRESS"
+        }
+      ignore_errors: yes
+
+    - name: Remove SQL Program Files
+      win_file:
+        path: "C:\Program Files\Microsoft SQL Server"
+        state: absent
+
+    - name: Remove SQL Setup files
+      win_file:
+        path: "C:\setup\mssql"
+        state: absent

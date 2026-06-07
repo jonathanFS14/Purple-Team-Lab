@@ -1,0 +1,28 @@
+- hosts: dc02
+  gather_facts: no
+  tasks:
+    - name: Set DNS to Loopback
+      win_dns_client:
+        adapter_names: Ethernet
+        ipv4_addresses:
+          - 127.0.0.1
+
+    - name: Register DNS
+      ansible.windows.win_shell: Ipconfig /registerdns
+
+    - name: Restart Netlogon
+      win_service:
+        name: Netlogon
+        state: restarted
+
+- hosts: srv02
+  gather_facts: no
+  tasks:
+    - name: Set DNS to DC02
+      win_dns_client:
+        adapter_names: Ethernet
+        ipv4_addresses:
+          - 10.30.10.181
+
+    - name: Flush DNS
+      ansible.windows.win_shell: Ipconfig /flushdns
